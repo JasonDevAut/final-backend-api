@@ -1,0 +1,9 @@
+# Infraestructura local de la API: solo Redis.
+# SQL Server lo levanta el proyecto coworking-bbdd (docker compose up -d en esa carpeta).
+# Levantar primero coworking-bbdd y después coworking-api.
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: coworking-redis
+    ports:
+      - "6379:6379"
