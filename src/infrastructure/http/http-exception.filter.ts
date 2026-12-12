@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ErrorDeNegocio } from '../errors/error-de-negocio';
+import { ErrorDeNegocio } from '../../shared/errors/error-de-negocio';
 
 /**
  * Formato uniforme de error: { statusCode, message, timestamp }.

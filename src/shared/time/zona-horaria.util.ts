@@ -75,3 +75,6 @@ export function esFechaValida(texto: string): boolean {
   }
   return fechaDeDia(inicioDelDia(texto)) === texto;
 }
+
+/** Token de inyección de la zona horaria configurada (ZONA_HORARIA). */
+export const ZONA_HORARIA = 'ZONA_HORARIA';

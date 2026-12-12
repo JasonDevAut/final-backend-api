@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { JwtStrategy } from './jwt.strategy';
-import { JwtAuthGuard, RolesGuard } from './guards';
+import { JwtStrategy } from './infrastructure/jwt.strategy';
+import { JwtAuthGuard, RolesGuard } from './presentation/guards';
 
 @Module({
   providers: [

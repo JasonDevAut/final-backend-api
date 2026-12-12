@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { UsuarioAutenticado } from './auth.types';
+import { UsuarioAutenticado } from '../domain/auth.types';
 
 /** Claims relevantes de un access token v2 de Microsoft Entra ID. */
 interface ClaimsEntra {

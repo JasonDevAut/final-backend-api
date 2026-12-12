@@ -1,5 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { HttpExceptionFilter } from './infrastructure/http/http-exception.filter';
 
 /** Configuración común de la aplicación: prefijo /api, validación global y formato de errores. */
 export function configurarApp(app: INestApplication): void {

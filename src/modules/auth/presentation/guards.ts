@@ -7,7 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { IS_PUBLIC_KEY, ROLES_KEY } from './decorators';
-import { ROLE_ADMIN, ROLE_USUARIO, UsuarioAutenticado } from './auth.types';
+import { ROLE_ADMIN, ROLE_USUARIO, UsuarioAutenticado } from '../domain/auth.types';
 
 /** Guard global: exige token válido, salvo en rutas @Public(). */
 @Injectable()
