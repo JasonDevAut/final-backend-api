@@ -1,11 +1,11 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AuthModule } from './auth/auth.module';
-import { LoggerMiddleware } from './common/middleware/logger.middleware';
-import { validateEnv } from './config/env.validation';
-import { DatabaseModule } from './database/database.module';
-import { HealthModule } from './health/health.module';
-import { RedisModule } from './redis/redis.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { LoggerMiddleware } from './infrastructure/http/logger.middleware';
+import { validateEnv } from './infrastructure/config/env.validation';
+import { DatabaseModule } from './infrastructure/database/database.module';
+import { HealthModule } from './modules/health/health.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 
 @Module({
   imports: [
