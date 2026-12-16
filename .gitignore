@@ -1,7 +1,6 @@
 # Dependencias y build
 node_modules/
 dist/
-coverage/
 
 # Requisito de la especificación: no versionar el lockfile
 package-lock.json

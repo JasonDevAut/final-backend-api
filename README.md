@@ -9,7 +9,6 @@ Repositorio 1 del examen final (aplicación NestJS).
 - Autenticación con access tokens de **Microsoft Entra ID** (JWT RS256 validado contra JWKS).
 - **SQL Server** para datos persistentes (procedimiento `usp_RegistrarReserva`).
 - **Redis** para caché de disponibilidad de salas.
-- Pruebas con Jest (unitarias y end-to-end).
 
 ## Requisitos
 
@@ -63,10 +62,7 @@ El archivo `.env` no se versiona.
 | `npm start` | Ejecuta la versión compilada. |
 | `npm run start:dev` | Modo desarrollo con recarga. |
 | `npm run lint` | Revisa el código con oxlint. |
-| `npm test` | Pruebas unitarias. |
-| `npm run test:e2e` | Pruebas end-to-end. Requiere SQL Server y Redis levantados y la base cargada. |
 | `npm run login` | Obtiene un token de Entra ID desde la terminal y lo guarda en `.env` según el rol de la cuenta. |
-| `E2E_REDIS_CAIDA=1 npm run test:e2e -- redis-caida` | Detiene el contenedor `coworking-redis` y verifica que la API sigue funcionando. Lo vuelve a levantar al final. |
 
 ## Entra ID
 
@@ -132,8 +128,6 @@ Si Redis no responde, la API sigue funcionando con SQL Server y registra una adv
 
 ## Pruebas
 
-- **Unitarias** (`npm test`): reglas de horario, ventana de cancelación, servicios de salas y reservas con repositorios falsos, y conversión de zona horaria.
-- **End-to-end** (`npm run test:e2e`): API completa contra SQL Server y Redis reales. Como no se pueden obtener tokens de Entra ID en el entorno de pruebas, estas pruebas reemplazan la verificación RS256 por una firma HS256 de prueba. El resto del flujo es el real.
 - **Manuales** con `request.http` y la extensión REST Client, usando tokens reales de Entra ID.
 
 ## Estructura
@@ -150,7 +144,6 @@ src/
   reservas/        Módulo de reservas (repositorio, servicio, reglas, controller)
   salas/           Módulo de salas y disponibilidad
   usuarios/        Módulo de usuarios y aprovisionamiento
-test/              Pruebas end-to-end
 ```
 
 ## Decisiones de diseño
