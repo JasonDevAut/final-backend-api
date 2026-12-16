@@ -7,6 +7,7 @@ import { DatabaseModule } from './infrastructure/database/database.module';
 import { HealthModule } from './modules/health/health.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { SalasModule } from './modules/salas/salas.module';
+import { ReservasModule } from './modules/reservas/reservas.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 
 @Module({
@@ -22,6 +23,7 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module';
     HealthModule,
     UsuariosModule,
     SalasModule,
+    ReservasModule,
   ],
 })
 export class AppModule implements NestModule {
