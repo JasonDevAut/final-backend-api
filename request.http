@@ -1,0 +1,211 @@
+### Pruebas de la API con la extensión REST Client (VS Code).
+### 1. Obtener los tokens desde la terminal (solo una vez por hora):
+###      npm run login   (una vez por cuenta)
+###    Cada comando abre el inicio de sesión en el navegador y guarda el token en .env.
+### 2. La extensión REST Client lee los tokens de .env con {{$dotenv ...}}. Abrir la carpeta coworking-api como espacio de trabajo.
+### 3. Ajustar @salaId según los IDs de la carga inicial (Sala Atlas = 1 en una base recién cargada).
+
+@baseUrl = http://localhost:3000
+@tokenAdmin = {{$dotenv TOKEN_ADMIN}}
+@tokenUsuario = {{$dotenv TOKEN_USUARIO}}
+@salaId = 1
+@salaInactivaId = 4
+@fecha = 2027-01-18
+@reservaId = 1
+
+### ============================================================
+### Salud (público)
+### ============================================================
+
+### Health check
+GET {{baseUrl}}/health
+
+### ============================================================
+### Usuarios
+### ============================================================
+
+### Perfil del usuario autenticado (crea el registro local en el primer acceso)
+GET {{baseUrl}}/api/usuarios/me
+Authorization: Bearer {{tokenUsuario}}
+
+### Listar usuarios (solo Admin)
+GET {{baseUrl}}/api/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### Error 403: un Usuario intenta listar usuarios
+GET {{baseUrl}}/api/usuarios
+Authorization: Bearer {{tokenUsuario}}
+
+### ============================================================
+### Salas
+### ============================================================
+
+### Listar salas activas (cualquier usuario con rol)
+GET {{baseUrl}}/api/salas
+Authorization: Bearer {{tokenUsuario}}
+
+### Listar también las inactivas (solo Admin lo obtiene)
+GET {{baseUrl}}/api/salas?incluirInactivas=true
+Authorization: Bearer {{tokenAdmin}}
+
+### Detalle de una sala
+GET {{baseUrl}}/api/salas/{{salaId}}
+Authorization: Bearer {{tokenUsuario}}
+
+### Crear sala (Admin) - 201
+POST {{baseUrl}}/api/salas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Sala Prueba REST",
+  "capacidad": 6,
+  "ubicacion": "Piso 4"
+}
+
+### Error 409: nombre duplicado
+POST {{baseUrl}}/api/salas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Sala Atlas",
+  "capacidad": 6,
+  "ubicacion": "Piso 4"
+}
+
+### Error 400: capacidad inválida y campo no permitido
+POST {{baseUrl}}/api/salas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Sala Mal Formada",
+  "capacidad": 0,
+  "ubicacion": "Piso 4",
+  "color": "rojo"
+}
+
+### Error 403: un Usuario intenta crear una sala
+POST {{baseUrl}}/api/salas
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "nombre": "Sala No Permitida",
+  "capacidad": 4,
+  "ubicacion": "Piso 1"
+}
+
+### Actualizar capacidad (Admin)
+PATCH {{baseUrl}}/api/salas/{{salaId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "capacidad": 10
+}
+
+### Desactivar sala (Admin) - 204 sin cuerpo
+DELETE {{baseUrl}}/api/salas/{{salaInactivaId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### Error 404: sala inexistente
+GET {{baseUrl}}/api/salas/999999
+Authorization: Bearer {{tokenUsuario}}
+
+### Disponibilidad de una sala en una fecha (usa caché Redis)
+GET {{baseUrl}}/api/salas/{{salaId}}/disponibilidad?fecha={{fecha}}
+Authorization: Bearer {{tokenUsuario}}
+
+### Error 400: fecha con formato incorrecto
+GET {{baseUrl}}/api/salas/{{salaId}}/disponibilidad?fecha=14-12-2026
+Authorization: Bearer {{tokenUsuario}}
+
+### ============================================================
+### Reservas
+### ============================================================
+
+### Crear reserva - 201 (fechas ISO con zona horaria, se guardan en hora local)
+POST {{baseUrl}}/api/reservas
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "salaId": {{salaId}},
+  "fechaInicio": "2027-01-20T10:00:00-05:00",
+  "fechaFin": "2027-01-20T11:00:00-05:00",
+  "proposito": "Reunión de planificación"
+}
+
+### Error 409: horario ocupado (se solapa con la reserva de carga inicial 09:00-10:00)
+POST {{baseUrl}}/api/reservas
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "salaId": {{salaId}},
+  "fechaInicio": "2027-01-18T09:30:00-05:00",
+  "fechaFin": "2027-01-18T10:30:00-05:00"
+}
+
+### Error 409: sala inactiva
+POST {{baseUrl}}/api/reservas
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "salaId": {{salaInactivaId}},
+  "fechaInicio": "2027-01-20T10:00:00-05:00",
+  "fechaFin": "2027-01-20T11:00:00-05:00"
+}
+
+### Error 400: duración menor a 30 minutos
+POST {{baseUrl}}/api/reservas
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "salaId": {{salaId}},
+  "fechaInicio": "2027-01-20T10:00:00-05:00",
+  "fechaFin": "2027-01-20T10:15:00-05:00"
+}
+
+### Error 400: fuera de horario de operación (termina después de las 22:00)
+POST {{baseUrl}}/api/reservas
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "salaId": {{salaId}},
+  "fechaInicio": "2027-01-20T21:30:00-05:00",
+  "fechaFin": "2027-01-20T22:30:00-05:00"
+}
+
+### Mis reservas
+GET {{baseUrl}}/api/reservas/mias
+Authorization: Bearer {{tokenUsuario}}
+
+### Detalle de una reserva propia (403 si es ajena)
+GET {{baseUrl}}/api/reservas/{{reservaId}}
+Authorization: Bearer {{tokenUsuario}}
+
+### Listar todas las reservas con filtros (solo Admin)
+GET {{baseUrl}}/api/reservas?salaId={{salaId}}&desde=2027-01-01&hasta=2027-01-31
+Authorization: Bearer {{tokenAdmin}}
+
+### Error 403: un Usuario intenta listar todas las reservas
+GET {{baseUrl}}/api/reservas
+Authorization: Bearer {{tokenUsuario}}
+
+### Cancelar reserva propia (Usuario: al menos 1 hora antes del inicio)
+PATCH {{baseUrl}}/api/reservas/{{reservaId}}/cancelar
+Authorization: Bearer {{tokenUsuario}}
+
+### Cancelar cualquier reserva (Admin, sin restricción de anticipación)
+PATCH {{baseUrl}}/api/reservas/{{reservaId}}/cancelar
+Authorization: Bearer {{tokenAdmin}}
+
+### Error 401: sin token
+GET {{baseUrl}}/api/reservas/mias
+
