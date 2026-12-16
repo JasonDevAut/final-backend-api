@@ -6,6 +6,8 @@ import { validateEnv } from './infrastructure/config/env.validation';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { HealthModule } from './modules/health/health.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
+import { SalasModule } from './modules/salas/salas.module';
+import { UsuariosModule } from './modules/usuarios/usuarios.module';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { RedisModule } from './infrastructure/redis/redis.module';
     RedisModule,
     AuthModule,
     HealthModule,
+    UsuariosModule,
+    SalasModule,
   ],
 })
 export class AppModule implements NestModule {

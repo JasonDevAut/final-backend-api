@@ -19,5 +19,3 @@ package-lock.json
 
 # Caché de compilación de TypeScript
 *.tsbuildinfo
-
-
